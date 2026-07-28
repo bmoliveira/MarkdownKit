@@ -9,7 +9,7 @@ import Foundation
 
 open class MarkdownCodeEscaping: MarkdownElement {
 
-  fileprivate static let regex = "(\\s+|^)(?<!\\\\)(?:\\\\\\\\)*+(\\`+)(.+?)(\\2)"
+  fileprivate static let regex = "(.?|^)(?<!\\\\)(?:\\\\\\\\)*+(\\`+)(.+?)(\\2)"
 
   open var regex: String {
     return MarkdownCodeEscaping.regex
