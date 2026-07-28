@@ -27,13 +27,14 @@ extension String {
     }
  
     var utf16Array = [UInt16]()
-    stride(from: 0, to: count, by: 4).forEach {
-      let startIndex = index(self.startIndex, offsetBy: $0)
-      let endIndex = index(self.startIndex, offsetBy: $0 + 4)
+    for offset in stride(from: 0, to: count, by: 4) {
+      let startIndex = index(self.startIndex, offsetBy: offset)
+      let endIndex = index(self.startIndex, offsetBy: offset + 4)
       let hex4 = String(self[startIndex..<endIndex])
-      if let utf16 = UInt16(hex4, radix: 16) {
-        utf16Array.append(utf16)
+      guard let utf16 = UInt16(hex4, radix: 16) else {
+        return self
       }
+      utf16Array.append(utf16)
     }
     
     return String(utf16CodeUnits: utf16Array, count: utf16Array.count)

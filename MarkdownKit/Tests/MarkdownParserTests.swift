@@ -142,6 +142,25 @@ class Tests: XCTestCase {
         XCTAssertNotNil(attributes[NSAttributedString.Key.strikethroughStyle])
     }
 
+    func testParseInlineCodeAfterNonWhitespaceCharacters() {
+        let variations = [
+            ("**`functions.calculator`**", "functions.calculator"),
+            ("**`functions.project_list_files`**", "functions.project_list_files"),
+            ("(`functions.calculator`)", "(functions.calculator)"),
+            ("(`1234`)", "(1234)"),
+            ("prefix:`functions.calculator`", "prefix:functions.calculator"),
+        ]
+
+        variations.forEach { markdown, expected in
+            XCTAssertEqual(sut.parse(markdown).string, expected)
+        }
+    }
+
+    func testUnescapeUTF16LeavesUnencodedTextUnchanged() {
+        XCTAssertEqual("functions.calculator".unescapeUTF16(), "functions.calculator")
+        XCTAssertEqual("00610062".unescapeUTF16(), "ab")
+    }
+
     struct Link {
         var title: String
         var url: String
