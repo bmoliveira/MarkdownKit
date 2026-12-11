@@ -253,6 +253,24 @@ class Tests: XCTestCase {
         let attributedString = sut.parse(markdown)
         XCTAssertTrue(attributedString.string.contains(sut.list.separator))
     }
+
+    func testParseBracketsWithoutLinkDoesNotCrash() {
+        // Input containing "[...]" fragments that are not actual markdown links.
+        // These used to crash with an NSRangeException because the optional URL
+        // capture group did not participate in the match.
+        let inputs = [
+            "f'(a)=lim(h→0)[f(a+h)-f(a)]/h",
+            "'unit_id' => [Rule::requiredIf($this->reportable_type === 'unit'), 'integer'],",
+            "[text]",
+            "a [b] c [d] e"
+        ]
+
+        for input in inputs {
+            let attributedString = sut.parse(input)
+            // The text should be left untouched (no link attribute added).
+            XCTAssertEqual(attributedString.link, "", "Unexpected link for input: \(input)")
+        }
+    }
 }
 
 fileprivate extension MarkdownFont {
