@@ -46,6 +46,13 @@ open class MarkdownLink: MarkdownLinkElement {
   }
 
   open func match(_ match: NSTextCheckingResult, attributedString: NSMutableAttributedString) {
+    // The URL capture group `(\]\([^\s]+)?` is optional, so it may not take part
+    // in the match (for example when the input contains a bare "[...]" with no
+    // "(url)" after it). In that case `match.range(at: 2)` is `{NSNotFound, 0}`,
+    // and the range arithmetic below would produce out-of-bounds ranges and crash
+    // with an NSRangeException. There is nothing to turn into a link, so bail out.
+    guard match.range(at: 2).location != NSNotFound else { return }
+
     // Remove opening bracket
     attributedString.deleteCharacters(in: NSRange(location: match.range(at: 1).location, length: 1))
 
